@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLA Foundations — Chapter 11 Workbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --teal: #3a9e8f; --teal-light: #e8f7f5; --teal-mid: #b2dfd9;
+  --sand: #f5f0e8; --sand-dark: #e8dfc8; --navy: #1d3557;
+  --text: #1a2540; --muted: #7a8599;
+  --correct: #2d9e6b; --correct-bg: #eaf7f1; --wrong: #c0392b; --wrong-bg: #fdf0ee;
+  --radius: 14px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--text); min-height: 100vh; }
+.cover { background: linear-gradient(160deg, var(--navy) 0%, #2a6b7c 60%, var(--teal) 100%); color: white; padding: 4rem 2rem 3rem; text-align: center; }
+.cover-logo { font-size: 48px; margin-bottom: 1rem; }
+.cover h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 5vw, 2.8rem); font-weight: 600; line-height: 1.2; margin-bottom: 0.5rem; }
+.cover p { font-size: 1rem; opacity: 0.85; margin-bottom: 2rem; }
+.cover-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 30px; padding: 8px 20px; font-size: 13px; font-weight: 500; }
+.progress-wrap { background: var(--sand-dark); padding: 14px 2rem; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.07); }
+.progress-label { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.progress-bar { flex: 1; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), #2a6b7c); border-radius: 3px; transition: width 0.5s ease; }
+.progress-count { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.section { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section + .section { border-top: 1px solid var(--sand-dark); }
+.section-eyebrow { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px; color: var(--teal); margin-bottom: 6px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+.section-intro { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+.disc-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--sand-dark); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; background: white; }
+.disc-item:hover { border-color: var(--teal-mid); }
+.disc-item.yes { background: var(--correct-bg); border-color: #7ecfb3; }
+.disc-item.no { background: var(--wrong-bg); border-color: #e8a89e; }
+.disc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.disc-item.yes .disc-dot { background: var(--correct); border-color: var(--correct); color: white; }
+.disc-item.no .disc-dot { background: var(--wrong); border-color: var(--wrong); color: white; }
+.disc-text { font-size: 14px; line-height: 1.5; }
+.disc-hint { font-size: 11px; color: var(--muted); margin-top: 3px; display: none; }
+.disc-item.yes .disc-hint { display: block; color: var(--correct); }
+.disc-item.no .disc-hint { display: block; color: var(--wrong); }
+.quiz-card { background: white; border: 1.5px solid var(--sand-dark); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1.5rem; }
+.qnum { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.qtext { font-size: 16px; font-weight: 500; color: var(--navy); margin-bottom: 1.25rem; line-height: 1.5; }
+.qsubtext { font-size: 13px; color: var(--muted); margin-top: -10px; margin-bottom: 1.25rem; line-height: 1.5; }
+.mc-options { display: flex; flex-direction: column; gap: 8px; }
+.mc-btn { background: var(--sand); border: 1.5px solid var(--sand-dark); border-radius: 10px; padding: 12px 16px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+.mc-btn:hover:not(.locked) { border-color: var(--teal-mid); background: var(--teal-light); }
+.mc-btn.correct { background: var(--correct-bg); border-color: #7ecfb3; color: var(--correct); font-weight: 500; }
+.mc-btn.wrong { background: var(--wrong-bg); border-color: #e8a89e; color: var(--wrong); }
+.mc-btn.reveal-correct { background: var(--correct-bg); border-color: #7ecfb3; color: var(--correct); }
+.mc-btn.locked { cursor: default; }
+.mc-icon { font-size: 16px; flex-shrink: 0; }
+.feedback { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.feedback.show { display: block; }
+.feedback.correct { background: var(--correct-bg); color: #1a6b47; border-left: 3px solid var(--correct); }
+.feedback.wrong { background: var(--wrong-bg); color: #8b2018; border-left: 3px solid var(--wrong); }
+.open-q textarea { width: 100%; min-height: 90px; resize: vertical; font-size: 14px; font-family: 'DM Sans', sans-serif; padding: 12px 14px; border: 1.5px solid var(--sand-dark); border-radius: 10px; background: var(--sand); color: var(--text); line-height: 1.6; transition: border-color 0.2s; }
+.open-q textarea:focus { outline: none; border-color: var(--teal); }
+.prompt-hint { font-size: 12px; color: var(--muted); margin-top: 6px; font-style: italic; }
+.scenario-card { background: var(--sand); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+.scenario-card strong { color: var(--navy); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.scenario-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sc-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--sand-dark); background: white; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--text); transition: all 0.2s; }
+.sc-btn:hover:not(.locked) { border-color: var(--teal); }
+.sc-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 500; }
+.sc-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+.sc-btn.locked { cursor: default; }
+.wave-divider { text-align: center; padding: 1rem 0 0.5rem; opacity: 0.25; font-size: 22px; }
+.final-card { background: linear-gradient(135deg, var(--navy), #2a6b7c); color: white; border-radius: var(--radius); padding: 2rem; margin-top: 1rem; }
+.final-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 8px; }
+.final-card p { font-size: 14px; opacity: 0.85; line-height: 1.6; margin-bottom: 1.5rem; }
+.score-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 8px 24px; font-size: 15px; font-weight: 500; margin-bottom: 1.5rem; }
+.name-wrap { margin-top: 1.25rem; margin-bottom: 1rem; }
+.name-wrap label { display: block; font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 6px; }
+.name-wrap input { width: 100%; font-size: 15px; font-family: 'DM Sans', sans-serif; padding: 12px 14px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; background: rgba(255,255,255,0.12); color: white; }
+.name-wrap input::placeholder { color: rgba(255,255,255,0.5); }
+.name-wrap input:focus { outline: none; border-color: rgba(255,255,255,0.6); }
+.submit-btn { background: var(--teal); border: none; border-radius: 10px; padding: 14px 32px; font-size: 15px; font-weight: 500; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; width: 100%; }
+.submit-btn:hover:not(:disabled) { background: #2d8a7c; }
+.submit-btn:disabled { background: #555; cursor: not-allowed; }
+.submit-status { font-size: 13px; margin-top: 12px; text-align: center; min-height: 20px; }
+.submit-status.sending { color: #8effda; }
+.submit-status.sent { color: #8effda; font-weight: 500; }
+.submit-status.error { color: #ffb3b3; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-logo">🌴</div>
+  <h1>FLA Foundations<br>Chapter 11 Workbook</h1>
+  <p>Diet Types · Diet Breaks</p>
+  <div class="cover-meta">
+    <span class="cover-pill">Phase II — Discipline</span>
+    <span class="cover-pill">Mindset: Commitment Over Feelings</span>
+    <span class="cover-pill">Action: Track Food Before Consuming</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <span class="progress-label">Progress</span>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <span class="progress-count" id="prog-count">0 / 12</span>
+</div>
+
+<!-- PART 1: DISCIPLINE CHECK-IN -->
+<div class="section">
+  <div class="section-eyebrow">Part 1 · Mindset</div>
+  <h2 class="section-title">Are you building discipline this week?</h2>
+  <p class="section-intro">This chapter's attribute is <strong>Discipline</strong>. Check in honestly — tap each statement to mark where you're at right now.</p>
+  <div id="disc-list"></div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 2: TRUTH ABOUT DIETS -->
+<div class="section">
+  <div class="section-eyebrow">Part 2 · The Truth About Diets</div>
+  <h2 class="section-title">Every diet works for the same reason</h2>
+  <p class="section-intro">Keto, paleo, carnivore, fasting — the names change, but the mechanism doesn't. Let's make sure you really understand why.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 1 of 12</div>
+    <div class="qtext">What is the single underlying reason every "fad" diet produces weight loss?</div>
+    <div class="mc-options" id="mc-1">
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>They eliminate inflammatory foods</button>
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>They balance hormones and gut bacteria</button>
+      <button class="mc-btn" onclick="checkMC(1,this,true)"><span class="mc-icon">○</span>They all create a calorie deficit</button>
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>They improve metabolic rate</button>
+    </div>
+    <div class="feedback" id="fb-1"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 2 of 12</div>
+    <div class="qtext">How does Intermittent Fasting create a calorie deficit?</div>
+    <div class="mc-options" id="mc-2">
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>It boosts fat-burning hormones during fasted periods</button>
+      <button class="mc-btn" onclick="checkMC(2,this,true)"><span class="mc-icon">○</span>It limits eating to certain time windows, reducing overall intake</button>
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>It forces the body to use ketones for fuel</button>
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>It slows digestion and keeps you full longer</button>
+    </div>
+    <div class="feedback" id="fb-2"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 3 of 12</div>
+    <div class="qtext">What separates a diet that changes body composition from one that just moves the scale?</div>
+    <div class="mc-options" id="mc-3">
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Cutting carbohydrates as low as possible</button>
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Eating only whole, unprocessed foods</button>
+      <button class="mc-btn" onclick="checkMC(3,this,true)"><span class="mc-icon">○</span>Pairing a calorie deficit with macro tracking</button>
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Maintaining a strict meal timing schedule</button>
+    </div>
+    <div class="feedback" id="fb-3"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 4 of 12</div>
+    <div class="qtext">Which of the following best describes why fad diets fail in the long term?</div>
+    <div class="mc-options" id="mc-4">
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>They don't include enough variety of food groups</button>
+      <button class="mc-btn" onclick="checkMC(4,this,true)"><span class="mc-icon">○</span>They're short-term fixes people aren't metabolically or mentally ready for</button>
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>They rely too heavily on exercise</button>
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>They don't track enough data</button>
+    </div>
+    <div class="feedback" id="fb-4"></div>
+  </div>
+
+  <div class="quiz-card open-q">
+    <div class="qnum">Question 5 of 12</div>
+    <div class="qtext">Which diets from the chapter list have you tried? What happened?</div>
+    <p class="qsubtext">Keto, Paleo, IF, Carnivore, Vegan, Weight Watchers, cleanses — any of them?</p>
+    <textarea id="oa-5" placeholder="I tried... and what happened was..." onkeyup="trackOpen(5)"></textarea>
+    <div class="prompt-hint">Be honest — this is about understanding your personal diet history, not judging past choices.</div>
+  </div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 3: DIET BREAKS -->
+<div class="section">
+  <div class="section-eyebrow">Part 3 · Diet Breaks & Refeeds</div>
+  <h2 class="section-title">When to pause the deficit — and how</h2>
+  <p class="section-intro">Diet breaks aren't giving up. They're a planned, strategic tool to protect your body, mind, and metabolism. Let's make sure you can apply them correctly.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 6 of 12</div>
+    <div class="qtext">What is the primary purpose of a diet break?</div>
+    <div class="mc-options" id="mc-6">
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>To reward yourself with food after a hard week</button>
+      <button class="mc-btn" onclick="checkMC(6,this,true)"><span class="mc-icon">○</span>A planned return to maintenance calories to support recovery of body, mind, and metabolism</button>
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>To take a mental break from counting macros entirely</button>
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>To speed up fat loss by confusing your metabolism</button>
+    </div>
+    <div class="feedback" id="fb-6"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 7 of 12</div>
+    <div class="qtext">A client has been in a deficit for 12 weeks. Which diet break approach is most appropriate?</div>
+    <div class="mc-options" id="mc-7">
+      <button class="mc-btn" onclick="checkMC(7,this,false)"><span class="mc-icon">○</span>A 1–2 day refeed only</button>
+      <button class="mc-btn" onclick="checkMC(7,this,true)"><span class="mc-icon">○</span>A 1-week full diet break</button>
+      <button class="mc-btn" onclick="checkMC(7,this,false)"><span class="mc-icon">○</span>A 2–4 week full break for mental, metabolic, and hormonal recovery</button>
+      <button class="mc-btn" onclick="checkMC(7,this,false)"><span class="mc-icon">○</span>No break — keep pushing through to the end</button>
+    </div>
+    <div class="feedback" id="fb-7"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 8 of 12</div>
+    <div class="qtext">Match each situation to the right call: continue deficit or take a diet break?</div>
+    <div id="sc-group-8">
+      <div class="scenario-card">
+        <strong>Situation A</strong>Weight is still dropping slowly, energy is good, sleep is solid.
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('8a',this,true)">Continue deficit</button>
+          <button class="sc-btn" onclick="checkScenario('8a',this,false)">Take a diet break</button>
+        </div>
+        <div class="feedback" id="fb-8a"></div>
+      </div>
+      <div class="scenario-card">
+        <strong>Situation B</strong>Weight has stalled for 3 weeks, you're irritable, sleeping poorly, and dreading workouts.
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('8b',this,false)">Continue deficit</button>
+          <button class="sc-btn" onclick="checkScenario('8b',this,true)">Take a diet break</button>
+        </div>
+        <div class="feedback" id="fb-8b"></div>
+      </div>
+      <div class="scenario-card">
+        <strong>Situation C</strong>You have a week of travel and social meals coming up.
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('8c',this,false)">Continue deficit</button>
+          <button class="sc-btn" onclick="checkScenario('8c',this,true)">Take a diet break</button>
+        </div>
+        <div class="feedback" id="fb-8c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 9 of 12</div>
+    <div class="qtext">Your maintenance is 2,000 cal and your deficit is 1,600 cal. How many extra grams of carbs would you add on a refeed day?</div>
+    <div class="mc-options" id="mc-9">
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>~50g extra carbs</button>
+      <button class="mc-btn" onclick="checkMC(9,this,true)"><span class="mc-icon">○</span>~100g extra carbs</button>
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>~200g extra carbs</button>
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>Eat whatever you want — it's a refeed</button>
+    </div>
+    <div class="feedback" id="fb-9"></div>
+  </div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 4: METABOLIC HABITS -->
+<div class="section">
+  <div class="section-eyebrow">Part 4 · Metabolic Restoration</div>
+  <h2 class="section-title">The habits that protect your metabolism</h2>
+  <p class="section-intro">Diet breaks matter — but they're one piece of a bigger system. These are the habits that keep your metabolism working for you.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 10 of 12</div>
+    <div class="qtext">Which of the following is NOT one of the six metabolic restoration habits from Chapter 11?</div>
+    <div class="mc-options" id="mc-10">
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>Track food and prioritize protein</button>
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>Strength train and build muscle</button>
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>Improve sleep quality and manage stress</button>
+      <button class="mc-btn" onclick="checkMC(10,this,true)"><span class="mc-icon">○</span>Take a daily fat burner supplement</button>
+    </div>
+    <div class="feedback" id="fb-10"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 11 of 12</div>
+    <div class="qtext">What does FLA consider the "best diet"?</div>
+    <div class="mc-options" id="mc-11">
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Keto — for its superior fat-burning effect</button>
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Mediterranean — for its food quality and longevity data</button>
+      <button class="mc-btn" onclick="checkMC(11,this,true)"><span class="mc-icon">○</span>Nutrient cycling with balanced macros, food quality, and food you enjoy</button>
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Intermittent fasting — for its simplicity and flexibility</button>
+    </div>
+    <div class="feedback" id="fb-11"></div>
+  </div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 5: REFLECTION -->
+<div class="section">
+  <div class="section-eyebrow">Part 5 · Your Reflection</div>
+  <h2 class="section-title">Commitment over feelings</h2>
+  <p class="section-intro">You don't need a new diet — you need a lifestyle you can sustain. Take a moment to reflect on what that actually looks like for you.</p>
+
+  <div class="quiz-card open-q">
+    <div class="qnum">Question 12 of 12</div>
+    <div class="qtext">If you were given a 100g carb refeed today — what food would you add, and why?</div>
+    <p class="qsubtext">No wrong answer. This is about knowing yourself and planning ahead.</p>
+    <textarea id="oa-12" placeholder="I would add... because..." onkeyup="trackOpen(12)"></textarea>
+    <div class="prompt-hint">The goal of a refeed isn't random — it's intentional enjoyment without derailing progress.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="final-card">
+    <h3>Chapter 11 complete 🌴</h3>
+    <p>Enter your name and hit submit — your coach will receive your full results instantly.</p>
+    <div class="score-badge" id="final-score">Quiz score: — / 9</div>
+    <div class="name-wrap">
+      <label>Your name</label>
+      <input type="text" id="client-name" placeholder="First and last name" />
+    </div>
+    <button class="submit-btn" id="submit-btn" onclick="submitWorkbook()">Send to my coach</button>
+    <div class="submit-status" id="submit-status"></div>
+  </div>
+</div>
+
+<script>
+var quizAnswered = {};
+var openFilled = {};
+var discState = {};
+var TOTAL_ITEMS = 12;
+var MC_TOTAL = 9; // Q1–4, Q6, Q7, Q8(scenario=1), Q9, Q10, Q11
+
+function updateProgress() {
+  var done = Object.keys(quizAnswered).length + Object.keys(openFilled).length;
+  var pct = Math.min(100, Math.round(done / TOTAL_ITEMS * 100));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-count').textContent = done + ' / ' + TOTAL_ITEMS;
+  var correct = 0;
+  for (var k in quizAnswered) { if (quizAnswered[k]) correct++; }
+  document.getElementById('final-score').textContent = 'Quiz score: ' + correct + ' / ' + MC_TOTAL;
+}
+
+var discQs = [
+  { q: "Choosing growth over comfort?", y: "That choice compounds — keep making it.", n: "Notice where comfort is running the show this week." },
+  { q: "Following through, even when motivation fades?", y: "Discipline is showing up when motivation doesn't.", n: "Action first — the motivation follows the movement." },
+  { q: "Honoring commitments to self?", y: "Every kept promise to yourself builds trust.", n: "What's one commitment you can recommit to today?" },
+  { q: "Respecting time and energy?", y: "Protecting your resources is protecting your results.", n: "Where are you leaking time or energy you could reclaim?" },
+  { q: "Training mind to stay focused?", y: "Focus is a practice — you're building it.", n: "Reduce friction: fewer tabs, fewer decisions, more structure." },
+  { q: "Acting from values, not moods?", y: "Values-led action is the foundation of real discipline.", n: "Check: are your choices driven by who you want to be, or how you feel right now?" },
+  { q: "Creating structure that supports freedom?", y: "Structure isn't restriction — it's the container for freedom.", n: "What one structure could you add this week to feel more in control?" },
+  { q: "Showing up consistently, not perfectly?", y: "Consistency beats perfection every single time.", n: "Progress over perfection — one imperfect action is still action." },
+  { q: "Building strength through repetition?", y: "Repetition is where the compound interest lives.", n: "Strength isn't built in bursts — trust the slow build." }
+];
+
+function renderDisc() {
+  var el = document.getElementById('disc-list');
+  el.innerHTML = discQs.map(function(item, i) {
+    var s = discState[i] || '';
+    var hint = s === 'yes' ? item.y : s === 'no' ? item.n : '';
+    return '<div class="disc-item ' + s + '" onclick="cycleDisc(' + i + ')">' +
+      '<div class="disc-dot">' + (s === 'yes' ? '✓' : s === 'no' ? '✕' : '') + '</div>' +
+      '<div><div class="disc-text">' + item.q + '</div>' +
+      '<div class="disc-hint">' + hint + '</div></div></div>';
+  }).join('');
+}
+function cycleDisc(i) {
+  var c = discState[i];
+  discState[i] = c === 'yes' ? 'no' : c === 'no' ? '' : 'yes';
+  renderDisc();
+}
+
+var MC_FB = {
+  1: { c: "Correct! Every fad diet works through the same mechanism: <strong>a calorie deficit</strong>. The rules just force you to eat less.", w: "The answer is <strong>calorie deficit</strong>. Every diet, regardless of its rules, creates one." },
+  2: { c: "Exactly. IF limits the window for eating, which naturally <strong>reduces total intake</strong>.", w: "IF works by <strong>limiting the eating window</strong> — fewer hours to eat usually means fewer calories consumed." },
+  3: { c: "Right. A calorie deficit moves the scale. <strong>Macros + deficit</strong> reshapes the body.", w: "What changes body composition is <strong>pairing a calorie deficit with macro tracking</strong> — not just restricting calories." },
+  4: { c: "Correct. Most people jump into diets without metabolic or mental readiness — so they become <strong>short-term fixes leading to long-term frustration</strong>.", w: "Fad diets fail because they're <strong>short-term fixes</strong> people aren't ready for — metabolically or mentally." },
+  6: { c: "Correct. A diet break is a <strong>planned, strategic return to maintenance</strong> — not a free-for-all.", w: "A diet break is a <strong>planned return to maintenance calories</strong> to support body, mind, and metabolic recovery." },
+  7: { c: "Exactly. The FLA guideline: <strong>12-week deficit = 1-week diet break</strong>.", w: "For a 12-week deficit, the prescription is a <strong>1-week diet break</strong>." },
+  9: { c: "Correct! Maintenance (2000) – Deficit (1600) = 400 ÷ 4 = <strong>~100g extra carbs</strong>.", w: "The formula: Maintenance – Deficit = Extra Calories ÷ 4 = refeed carbs. That gives <strong>~100g extra carbs</strong> here." },
+  10: { c: "Right — <strong>fat burner supplements</strong> are not in the FLA metabolic restoration habits. The six are: track food + protein, strength train, move/steps, sleep + stress, no chronic under-eating, stay hydrated.", w: "The six metabolic habits don't include supplements. <strong>Fat burner supplements</strong> are the odd one out here." },
+  11: { c: "Exactly. FLA doesn't endorse a single named diet — the best diet is <strong>nutrient cycling with balanced macros, food quality, and food you actually enjoy</strong>.", w: "FLA's answer: <strong>nutrient cycling + balanced macros + food quality + food you enjoy</strong>. No single named diet wins." }
+};
+
+function checkMC(qid, btn, correct) {
+  var container = document.getElementById('mc-' + qid);
+  if (container.querySelector('.locked')) return;
+  var btns = container.querySelectorAll('.mc-btn');
+  btns.forEach(function(b) { b.classList.add('locked'); });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  btn.querySelector('.mc-icon').textContent = correct ? '✓' : '✕';
+  if (!correct) {
+    btns.forEach(function(b) {
+      if (b.getAttribute('onclick').indexOf(',true)') > -1) {
+        b.classList.add('reveal-correct');
+        b.querySelector('.mc-icon').textContent = '✓';
+      }
+    });
+  }
+  var fb = document.getElementById('fb-' + qid);
+  fb.innerHTML = correct ? MC_FB[qid].c : MC_FB[qid].w;
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  quizAnswered[qid] = correct;
+  updateProgress();
+}
+
+var SC_FB = {
+  '8a': { c: "Correct. Positive progress + good biofeedback = stay in the deficit.", w: "When progress is happening and biofeedback is strong, <strong>stay in the deficit</strong>." },
+  '8b': { c: "Right call. Stalled weight + negative biofeedback = your body is asking for a break.", w: "A plateau + fatigue + poor sleep + mood drop = clear signs it's time for a <strong>diet break</strong>." },
+  '8c': { c: "Smart planning. Scheduled travel and social eating are exactly what diet breaks are designed for.", w: "Travel and social meals are a valid reason to <strong>plan a diet break</strong> — proactively, not reactively." }
+};
+
+var sc8Answers = {};
+function checkScenario(scid, btn, correct) {
+  var options = btn.parentNode.querySelectorAll('.sc-btn');
+  if (options[0].classList.contains('locked')) return;
+  options.forEach(function(b) { b.classList.add('locked'); });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    options.forEach(function(b) {
+      if (b.getAttribute('onclick').indexOf(',true)') > -1) b.classList.add('correct');
+    });
+  }
+  var fb = document.getElementById('fb-' + scid);
+  fb.innerHTML = correct ? SC_FB[scid].c : SC_FB[scid].w;
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  sc8Answers[scid] = correct;
+
+  // Score scenario group as 1 MC question when all 3 answered
+  if (Object.keys(sc8Answers).length === 3 && !quizAnswered[8]) {
+    var allCorrect = sc8Answers['8a'] && sc8Answers['8b'] && sc8Answers['8c'];
+    quizAnswered[8] = allCorrect;
+    updateProgress();
+  }
+}
+
+function trackOpen(qid) {
+  var val = document.getElementById('oa-' + qid).value.trim();
+  if (val.length > 10 && !openFilled[qid]) { openFilled[qid] = true; updateProgress(); }
+}
+
+function submitWorkbook() {
+  var name = document.getElementById('client-name').value.trim();
+  if (!name) {
+    document.getElementById('submit-status').className = 'submit-status error';
+    document.getElementById('submit-status').textContent = 'Please enter your name before submitting.';
+    return;
+  }
+
+  var correct = 0;
+  for (var k in quizAnswered) { if (quizAnswered[k]) correct++; }
+
+  var discAnswers = discQs.map(function(item, i) {
+    var s = discState[i] || 'not answered';
+    return item.q + ': ' + (s === 'yes' ? 'YES' : s === 'no' ? 'NOT YET' : 'not answered');
+  }).join('\n');
+
+  var qLabel = function(id) {
+    return quizAnswered[id] === true ? 'correct' : quizAnswered[id] === false ? 'wrong' : 'not answered';
+  };
+
+  var quizResults =
+    'Q1 (Why fad diets work): ' + qLabel(1) + '\n' +
+    'Q2 (IF mechanism): ' + qLabel(2) + '\n' +
+    'Q3 (Body composition vs scale): ' + qLabel(3) + '\n' +
+    'Q4 (Why fad diets fail): ' + qLabel(4) + '\n' +
+    'Q6 (Purpose of diet break): ' + qLabel(6) + '\n' +
+    'Q7 (12-week break prescription): ' + qLabel(7) + '\n' +
+    'Q8 (Continue vs break scenario): ' + (quizAnswered[8] === true ? 'all correct' : quizAnswered[8] === false ? 'some wrong' : 'not answered') + '\n' +
+    'Q9 (Refeed carb calculation): ' + qLabel(9) + '\n' +
+    'Q10 (Metabolic habits): ' + qLabel(10) + '\n' +
+    'Q11 (Best diet): ' + qLabel(11);
+
+  var btn = document.getElementById('submit-btn');
+  var status = document.getElementById('submit-status');
+  btn.disabled = true;
+  status.className = 'submit-status sending';
+  status.textContent = 'Sending to your coach...';
+
+  fetch('https://formspree.io/f/mredkkpj', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      client_name: name,
+      chapter: 'Chapter 11 — Diet Types & Diet Breaks',
+      date: new Date().toLocaleDateString(),
+      quiz_score: correct + ' / ' + MC_TOTAL,
+      quiz_results: quizResults,
+      discipline_checkin: discAnswers,
+      diet_history: document.getElementById('oa-5').value.trim() || '(not answered)',
+      refeed_food_choice: document.getElementById('oa-12').value.trim() || '(not answered)'
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.ok) {
+      status.className = 'submit-status sent';
+      status.textContent = '✓ Submitted! Your coach will review your answers.';
+      btn.textContent = 'Submitted ✓';
+    } else {
+      throw new Error('Form error');
+    }
+  })
+  .catch(function() {
+    btn.disabled = false;
+    status.className = 'submit-status error';
+    status.textContent = 'Something went wrong. Please try again.';
+  });
+}
+
+renderDisc();
+updateProgress();
+</script>
+</body>
+</html>
